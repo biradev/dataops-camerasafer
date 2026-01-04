@@ -1,0 +1,9 @@
+name: camerasafer_checkpoint
+config_version: 1.0
+class_name: SimpleCheckpoint
+
+validations:
+  - batch_request:
+      datasource_name: postgres_source
+      data_asset_name: dim_products_asset
+    expectation_suite_name: products_suite

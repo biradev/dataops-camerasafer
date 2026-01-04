@@ -1,0 +1,70 @@
+# Prefect project configuration for DataOps CameraSafer
+name: dataops-camerasafer
+prefect-version: 3.4.25
+description: Data validation and orchestration pipeline for CameraSafer using Great Expectations and dbt
+
+# Build section
+build: null
+
+# Push section
+push: null
+
+# Pull section - instructions pour cloner le projet
+pull:
+- prefect.deployments.steps.set_working_directory:
+    directory: C:\Users\Birame\Local Sites\dataops-camerasafer
+
+# Deployments - configuration des flows à déployer
+deployments:
+  # Flow de validation des produits (nouvelle structure)
+  - name: validate-products
+    version: "1.0.0"
+    tags:
+      - validation
+      - products
+      - great-expectations
+      - postgresql
+    concurrency_limit: 2
+    description: "Validation automatique des données produits (dim_products) avec Great Expectations"
+    entrypoint: flows/validate_products.py:validate_products_flow
+    parameters:
+      use_checkpoint: false  # Utilise les expectations dynamiques par défaut
+    work_pool:
+      name: default
+      work_queue_name: null
+      job_variables: {}
+    schedules: []
+    # Décommentez pour activer un schedule automatique:
+    # schedules:
+    #   - cron: "0 2 * * *"  # Tous les jours à 2h du matin
+    #     timezone: "Europe/Paris"
+    #     active: true
+
+  # Flow de validation (ancienne structure - optionnel, pour transition)
+  - name: validate-products-legacy
+    version: "1.0.0"
+    tags:
+      - validation
+      - legacy
+    description: "Validation avec l'ancienne structure (pour transition)"
+    entrypoint: gx/flows/validate_products_flow.py:data_validation_flow
+    work_pool:
+      name: default
+    schedules: []
+
+# Work pools configuration
+work_pools:
+  - name: default
+    type: process
+    config:
+      env:
+        # Fix pour Python 3.13 (bugs UTF-8 et asyncio)
+        PYTHONUTF8: "1"
+        PYTHONIOENCODING: "utf-8"
+        PYTHONLEGACYWINDOWSSTDIO: "0"
+        # Variables Prefect
+        PREFECT_LOGGING_LEVEL: "INFO"
+        PREFECT_API_URL: "http://127.0.0.1:4200/api"
+        # Variables du projet
+        PROJECT_ROOT: "C:\\Users\\Birame\\Local Sites\\dataops-camerasafer"
+        ENVIRONMENT: "development"
